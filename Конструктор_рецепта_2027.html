@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор рецепта &#x2014; Медична рецептура</title>
+<style>
+:root{
+  --navy:#1F4E79;--navy-d:#0d2d4a;--red:#C00000;--blue:#0070C0;
+  --green:#2E7D32;--amber:#856404;--paper:#FAF9F6;--ink:#22282f;
+  --ink-s:#5a6470;--line:#e2e6ea;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--navy-d);color:#fff;padding:14px 28px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.header-title{font-size:19px;font-weight:700;}
+.header-sub{font-size:12px;color:#aac;margin-top:2px;}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:calc(100vh - 54px);}
+
+/* FORM PANEL */
+.form-panel{padding:28px 30px;border-right:1px solid var(--line);overflow-y:auto;}
+.panel-title{font-size:16px;font-weight:700;color:var(--navy-d);margin-bottom:20px;
+  display:flex;align-items:center;gap:8px;}
+.step{margin-bottom:22px;padding:18px 20px;background:#fff;border:1px solid var(--line);
+  border-radius:11px;transition:border-color .2s;}
+.step:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,112,192,.08);}
+.step-head{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.step-num{background:var(--navy);color:#fff;width:24px;height:24px;border-radius:50%;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-lbl{font-size:14px;font-weight:700;color:var(--navy-d);}
+.step-sub{font-size:12px;color:var(--ink-s);margin-top:2px;}
+.form-row{display:flex;gap:10px;margin-bottom:10px;}
+.field-group{display:flex;flex-direction:column;gap:5px;flex:1;}
+.field-group label{font-size:12px;font-weight:600;color:var(--ink-s);}
+input[type=text],input[type=number],select,textarea{
+  width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:7px;
+  font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;
+  transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);}
+textarea{resize:vertical;min-height:56px;}
+.search-dropdown{position:relative;}
+.suggestions{position:absolute;top:100%;left:0;right:0;background:#fff;
+  border:1.5px solid var(--blue);border-top:none;border-radius:0 0 7px 7px;
+  max-height:180px;overflow-y:auto;z-index:10;box-shadow:0 4px 12px rgba(20,30,45,.1);}
+.suggestion-item{padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line);}
+.suggestion-item:hover{background:#f0f6ff;}
+.suggestion-name{font-weight:600;color:var(--navy);}
+.suggestion-lat{font-size:11px;color:var(--ink-s);}
+.add-component-btn{display:flex;align-items:center;gap:6px;background:#f0f6ff;
+  border:1.5px dashed var(--blue);border-radius:7px;padding:9px 14px;
+  color:var(--blue);font-weight:600;font-size:13px;cursor:pointer;width:100%;
+  justify-content:center;transition:.15s;}
+.add-component-btn:hover{background:#e0efff;}
+.component-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;
+  padding:10px 12px;background:#f7f9fc;border-radius:8px;border:1px solid var(--line);}
+.component-row .comp-num{background:var(--navy);color:#fff;width:20px;height:20px;
+  border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;margin-top:10px;}
+.del-btn{background:none;border:none;color:#c0c8d4;font-size:16px;cursor:pointer;
+  padding:8px 4px;flex-shrink:0;transition:.13s;}
+.del-btn:hover{color:var(--red);}
+.action-btns{display:flex;gap:10px;margin-top:6px;}
+.btn{font-size:13.5px;font-weight:600;border:none;border-radius:8px;
+  padding:10px 20px;cursor:pointer;transition:.15s;flex:1;}
+.btn-primary{background:var(--navy);color:#fff;}
+.btn-primary:hover{background:var(--blue);}
+.btn-secondary{background:#fff;border:1.5px solid var(--line);color:var(--ink-s);}
+.btn-secondary:hover{border-color:var(--blue);color:var(--blue);}
+.btn-danger{background:#fff;border:1.5px solid var(--line);color:var(--red);}
+.btn-danger:hover{background:#fdeaea;border-color:var(--red);}
+
+/* RESULT PANEL */
+.result-panel{padding:28px 30px;background:#fff;}
+.result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.result-title{font-size:16px;font-weight:700;color:var(--navy-d);display:flex;align-items:center;gap:8px;}
+.copy-btn{background:var(--navy);color:#fff;border:none;border-radius:20px;
+  padding:7px 16px;font-size:12.5px;font-weight:600;cursor:pointer;}
+.copy-btn:hover{background:var(--blue);}
+.recipe-box{background:#f5f8ff;border:2px solid #c5d8ef;border-radius:10px;
+  padding:20px 24px;font-family:'Courier New',Courier,monospace;font-size:14px;
+  line-height:1.9;min-height:260px;white-space:pre-wrap;}
+.recipe-rp{color:var(--red);font-weight:700;}
+.recipe-name{color:var(--navy);}
+.recipe-dose{color:var(--ink);}
+.recipe-cmd{color:var(--blue);font-weight:600;}
+.recipe-sig{color:var(--green);}
+.recipe-placeholder{color:#b0bbcc;font-style:italic;}
+
+/* VALIDATION */
+.validation{margin-top:16px;}
+.val-item{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;
+  border-radius:7px;margin-bottom:6px;font-size:13px;}
+.val-ok{background:#e8f5e9;color:#2E7D32;}
+.val-warn{background:#fff8e1;color:#856404;}
+.val-err{background:#fdeaea;color:#C00000;}
+.val-icon{flex-shrink:0;font-size:14px;margin-top:1px;}
+
+/* DRUG DB HINT */
+.hint-box{background:#FFF8E1;border:1px solid #ffe082;border-radius:8px;
+  padding:12px 16px;margin-top:16px;font-size:12.5px;color:#856404;}
+.hint-box strong{display:block;margin-bottom:6px;}
+
+/* EXAMPLES */
+.examples-section{margin-top:20px;}
+.examples-title{font-size:13px;font-weight:700;color:var(--ink-s);margin-bottom:10px;
+  text-transform:uppercase;letter-spacing:.06em;}
+.ex-btn{display:inline-block;background:#f0f4f8;border:1px solid var(--line);
+  border-radius:20px;padding:5px 12px;font-size:12px;color:var(--navy);
+  cursor:pointer;margin:0 5px 6px 0;transition:.13s;}
+.ex-btn:hover{background:#e0ecf8;border-color:var(--blue);}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;}
+  .form-panel{border-right:none;border-bottom:1px solid var(--line);}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">&#x1F4DD; Конструктор рецепта</div>
+    <div class="header-sub">Заповніть поля &#x2014; рецепт сформується автоматично</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a href="https://andrian13131313-wq.github.io/krok-antimicrobials/Підручник_Рецептура_2027.html" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border:1px solid #6f8db0;border-radius:7px;padding:5px 10px;font-size:13px;white-space:nowrap">📖 Підручник</a><a href="https://andrian13131313-wq.github.io/krok-antimicrobials/Тренажер_Рецептура_2027.html" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border:1px solid #6f8db0;border-radius:7px;padding:5px 10px;font-size:13px;white-space:nowrap">🎯 Тренажер</a><a href="https://andrian13131313-wq.github.io/krok-antimicrobials/rec.html" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border:1px solid #6f8db0;border-radius:7px;padding:5px 10px;font-size:13px;white-space:nowrap">📝 Контрольний тест</a><span style="font-size:12px;color:#aac">Медична рецептура 2027</span></div>
+</div>
+
+<div class="layout">
+  <!-- LEFT: FORM -->
+  <div class="form-panel">
+    <div class="panel-title">&#x270F;&#xFE0F; Параметри рецепта</div>
+
+    <!-- STEP 1: Лікарська форма -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <div><div class="step-lbl">Лікарська форма</div>
+          <div class="step-sub">Оберіть тип препарату</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Форма</label>
+          <select id="form-type" onchange="onFormChange()">
+            <option value="">&#x2014; Оберіть &#x2014;</option>
+            <optgroup label="Тверді">
+              <option value="tab_off">Таблетки (офіцинальні, скорочено)</option>
+              <option value="tab_mag">Таблетки (магістральні, розгорнуто)</option>
+              <option value="pulv_doz">Порошок дозований</option>
+              <option value="pulv_ndoz">Порошок недозований</option>
+              <option value="caps">Капсули</option>
+              <option value="drag">Драже</option>
+            </optgroup>
+            <optgroup label="Рідкі">
+              <option value="sol">Розчин (Solutio)</option>
+              <option value="inf">Настій (Infusum)</option>
+              <option value="dec">Відвар (Decoctum)</option>
+              <option value="tinc">Настоянка (Tinctura)</option>
+              <option value="mixt">Мікстура (Mixtura)</option>
+            </optgroup>
+            <optgroup label="М’які">
+              <option value="ung_off">Мазь (офіцинальна)</option>
+              <option value="ung_mag">Мазь (магістральна)</option>
+              <option value="pasta">Паста</option>
+              <option value="supp_rect">Супозиторій ректальний</option>
+              <option value="supp_vagin">Супозиторій вагінальний</option>
+            </optgroup>
+            <optgroup label="Ін’єкційні">
+              <option value="amp">Розчин в ампулах</option>
+              <option value="vial">Порошок/розчин у флаконі</option>
+              <option value="extemp">Екстемпоральний ін’єкційний</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div id="form-hint" style="display:none" class="hint-box"></div>
+    </div>
+
+    <!-- STEP 2: Компоненти -->
+    <div class="step" id="step-components">
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <div><div class="step-lbl">Компоненти</div>
+          <div class="step-sub">Діюча речовина та допоміжні компоненти</div>
+        </div>
+      </div>
+      <div id="components-list"></div>
+      <button class="add-component-btn" onclick="addComponent()">+ Додати компонент</button>
+    </div>
+
+    <!-- STEP 3: Параметри форми -->
+    <div class="step" id="step-params">
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <div><div class="step-lbl">Параметри</div>
+          <div class="step-sub">Кількість, концентрація, спосіб</div>
+        </div>
+      </div>
+      <div id="params-area"></div>
+    </div>
+
+    <!-- STEP 4: Сигнатура -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">4</div>
+        <div><div class="step-lbl">Сигнатура (S.:)</div>
+          <div class="step-sub">Інструкція для пацієнта — державною мовою</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Спосіб прийому</label>
+          <select id="sig-route">
+            <option value="oral">внутрішньо</option>
+            <option value="ext">зовнішньо</option>
+            <option value="im">внутрішньом’язово</option>
+            <option value="iv">внутрішньовенно</option>
+            <option value="sub">підшкірно</option>
+            <option value="rect">ректально</option>
+            <option value="vagin">вагінально</option>
+            <option value="eye">в очі</option>
+            <option value="ear">у вухо</option>
+            <option value="nose">у ніс</option>
+            <option value="custom">Інший...</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Доза на прийом</label>
+          <input type="text" id="sig-dose" placeholder='напр. 1 таблетку, 2 краплі, 5 мл'>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Кратність</label>
+          <select id="sig-freq">
+            <option value="1 раз на день">1 раз на день</option>
+            <option value="2 рази на день" selected>2 рази на день</option>
+            <option value="3 рази на день">3 рази на день</option>
+            <option value="4 рази на день">4 рази на день</option>
+            <option value="кожні 6 годин">кожні 6 годин</option>
+            <option value="кожні 8 годин">кожні 8 годин</option>
+            <option value="на ніч">на ніч</option>
+            <option value="за потребою">за потребою</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Умова прийому</label>
+          <select id="sig-food">
+            <option value="">&#x2014; не вказувати &#x2014;</option>
+            <option value="після їди">після їди</option>
+            <option value="до їди">до їди</option>
+            <option value="натще">натще</option>
+            <option value="незалежно від їди">незалежно від їди</option>
+            <option value="перед сном">перед сном</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group" id="sig-custom-wrap" style="display:none;margin-top:6px">
+        <label>Власна сигнатура</label>
+        <textarea id="sig-custom" placeholder="Введіть інструкцію вручну..." rows="2"></textarea>
+      </div>
+      <div class="action-btns" style="margin-top:14px">
+        <button class="btn btn-primary" onclick="buildRecipe()">&#x1F4CB; Сформувати рецепт</button>
+        <button class="btn btn-secondary" onclick="clearAll()">&#x1F9F9; Очистити</button>
+      </div>
+    </div>
+
+    <!-- EXAMPLES -->
+    <div class="examples-section">
+      <div class="examples-title">&#x26A1; Швидкі приклади</div>
+      <span class="ex-btn" onclick="loadExample('aspirin')">Аспірин 0,5 №10</span>
+      <span class="ex-btn" onclick="loadExample('papaverin')">Папаверин (порошки №10)</span>
+      <span class="ex-btn" onclick="loadExample('furacilini')">Фурацилін 0,02% розчин</span>
+      <span class="ex-btn" onclick="loadExample('valeriana')">Настоянка валеріани</span>
+      <span class="ex-btn" onclick="loadExample('streptocid_ung')">Мазь стрептоцид 10%</span>
+      <span class="ex-btn" onclick="loadExample('anaestezin_supp')">Суп. з анестезином</span>
+      <span class="ex-btn" onclick="loadExample('penicillin')">Пеніцилін в ампулах</span>
+      <span class="ex-btn" onclick="loadExample('novocain_ext')">Новокаїн (екстемп.)</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: RESULT -->
+  <div class="result-panel">
+    <div class="result-head">
+      <div class="result-title">&#x1F4C4; Рецепт латиною</div>
+      <button class="copy-btn" onclick="copyRecipe()">&#x1F4CB; Копіювати</button>
+    </div>
+    <div class="recipe-box" id="recipe-box">
+      <span class="recipe-placeholder">Заповніть поля зліва та натисніть «Сформувати рецепт» &#x2192;</span>
+    </div>
+
+    <div class="validation" id="validation"></div>
+
+    <div class="hint-box" style="margin-top:18px" id="rules-box">
+      <strong>&#x1F4DA; Нагадування:</strong>
+      <ul style="padding-left:16px;line-height:1.7">
+        <li>Усі назви речовин — у <strong>родовому відмінку (Genetivus)</strong></li>
+        <li>Доза: нуль перед комою — <strong>0,5</strong> (не ,5 або 0.5)</li>
+        <li>Число без одиниці = <strong>грами</strong></li>
+        <li>Signatura — лише <strong>державною мовою</strong></li>
+        <li>Олійні розчини — <strong>заборонено в/в</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DRUG DATABASE ─────────────────────────────────────────────────────
+var DRUGS = [
+  {ua:'Папаверину гідрохлорид',lat:'Papaverini hydrochloridi',nom:'Papaverinum hydrochloridium',unit:'г'},
+  {ua:'Дибазол',lat:'Dibazoli',nom:'Dibazolum',unit:'г'},
+  {ua:'Фенобарбітал',lat:'Phenobarbitali',nom:'Phenobarbitalum',unit:'г'},
+  {ua:'Аспірин (Кислота ацетилсаліцилова)',lat:'Acidi acetylsalicylici',nom:'Acidum acetylsalicylicum',unit:'г'},
+  {ua:'Парацетамол',lat:'Paracetamoli',nom:'Paracetamolum',unit:'г'},
+  {ua:'Стрептоцид',lat:'Streptocidi',nom:'Streptocidum',unit:'г'},
+  {ua:'Синтоміцин',lat:'Synthomycini',nom:'Synthomycinum',unit:'г'},
+  {ua:'Фурацилін',lat:'Furacilini',nom:'Furacilinum',unit:'г'},
+  {ua:'Борна кислота',lat:'Acidi borici',nom:'Acidum boricum',unit:'г'},
+  {ua:'Натрію хлорид',lat:'Natrii chloridi',nom:'Natrium chloratum',unit:'г'},
+  {ua:'Глюкоза',lat:'Glucosi',nom:'Glucosum',unit:'г'},
+  {ua:'Магнію сульфат',lat:'Magnesii sulfatis',nom:'Magnesium sulfuricum',unit:'г'},
+  {ua:'Новокаїн',lat:'Novocaini',nom:'Novocainum',unit:'г'},
+  {ua:'Дикаїн',lat:'Dicaini',nom:'Dicainum',unit:'г'},
+  {ua:'Атропіну сульфат',lat:'Atropini sulfatis',nom:'Atropinum sulfuricum',unit:'г'},
+  {ua:'Адреналіну гідрохлорид',lat:'Adrenalini hydrochloridi',nom:'Adrenalinum hydrochloridium',unit:'г'},
+  {ua:'Валеріани корінь (настоянка)',lat:'Tincturae Valerianae',nom:'Tinctura Valerianae',unit:'мл'},
+  {ua:'Пілокарпіну гідрохлорид',lat:'Pilocarpini hydrochloridi',nom:'Pilocarpinum hydrochloridium',unit:'г'},
+  {ua:'Преднізолон',lat:'Prednisoloni',nom:'Prednisolonum',unit:'г'},
+  {ua:'Гідрокортизон',lat:'Hydrocortisoni',nom:'Hydrocortisonum',unit:'г'},
+  {ua:'Тетрациклін',lat:'Tetracyclini',nom:'Tetracyclinum',unit:'г'},
+  {ua:'Ампіцилін',lat:'Ampicillini',nom:'Ampicillinum',unit:'г'},
+  {ua:'Бензилпеніцилін натрієва сіль',lat:'Benzylpenicillini-natrii',nom:'Benzylpenicillinum-natrium',unit:'ОД'},
+  {ua:'Стрептоміцин',lat:'Streptomycini',nom:'Streptomycinum',unit:'ОД'},
+  {ua:'Оксид цинку',lat:'Zinci oxydi',nom:'Zincum oxydatum',unit:'г'},
+  {ua:'Тальк',lat:'Talci',nom:'Talcum',unit:'г'},
+  {ua:'Вазелін',lat:'Vaselini',nom:'Vaselinum',unit:'г'},
+  {ua:'Ланолін',lat:'Lanolini',nom:'Lanolinum',unit:'г'},
+  {ua:'Олія какао',lat:'Olei Cacao',nom:'Oleum Cacao',unit:'г'},
+  {ua:'Анестезин',lat:'Anaesthesini',nom:'Anaesthesinum',unit:'г'},
+  {ua:'Іхтіол',lat:'Ichthyoli',nom:'Ichthyolum',unit:'г'},
+  {ua:'Ментол',lat:'Mentholi',nom:'Mentholum',unit:'г'},
+  {ua:'Цукор',lat:'Sacchari',nom:'Saccharum',unit:'г'},
+  {ua:'Вода очищена',lat:'Aquae purificatae',nom:'Aqua purificata',unit:'мл'},
+  {ua:'Вода для ін’єкцій',lat:'Aquae pro injectionibus',nom:'Aqua pro injectionibus',unit:'мл'},
+  {ua:'Спирт етиловий 96%',lat:'Spiritus aethylici 96%',nom:'Spiritus aethylicus',unit:'мл'},
+  {ua:'Спирт етиловий 70%',lat:'Spiritus aethylici 70%',nom:'Spiritus aethylicus 70%',unit:'мл'},
+  {ua:'Ефір',lat:'Aetheris',nom:'Aether',unit:'мл'},
+  {ua:'Гліцерин',lat:'Glycerini',nom:'Glycerinum',unit:'мл'},
+  {ua:'Натрію бромід',lat:'Natrii bromidi',nom:'Natrium bromatum',unit:'г'},
+  {ua:'Калію бромід',lat:'Kalii bromidi',nom:'Kalium bromatum',unit:'г'},
+  {ua:'Кофеїн бензоат натрію',lat:'Coffeini-natrii benzoatis',nom:'Coffeinum-natrium benzoicum',unit:'г'},
+  {ua:'Кислота нікотинова',lat:'Acidi nicotinici',nom:'Acidum nicotinicum',unit:'г'},
+  {ua:'Кислота аскорбінова',lat:'Acidi ascorbinici',nom:'Acidum ascorbinicum',unit:'г'},
+  {ua:'Рибофлавін',lat:'Riboflavini',nom:'Riboflavinum',unit:'г'},
+  {ua:'Рифампіцин',lat:'Rifampicini',nom:'Rifampicinum',unit:'г'},
+  {ua:'Діазолін',lat:'Diazolini',nom:'Diazolinum',unit:'г'},
+  {ua:'Димедрол',lat:'Diphenhydramini',nom:'Diphenhydraminum',unit:'г'},
+  {ua:'Горицвіт весняний (трава)',lat:'Adonidis vernalis',nom:'Herba Adonidis vernalis',unit:'г'},
+  {ua:'Валеріана (корені)',lat:'Valerianae',nom:'Radix Valerianae',unit:'г'},
+  {ua:'Алтея (корінь)',lat:'Althaeae',nom:'Radix Althaeae',unit:'г'},
+  {ua:'Термопсис (трава)',lat:'Thermopsidis',nom:'Herba Thermopsidis',unit:'г'},
+  {ua:'Дуб (кора)',lat:'Quercus',nom:'Cortex Quercus',unit:'г'},
+  {ua:'Ромашка (квітки)',lat:'Chamomillae',nom:'Flores Chamomillae',unit:'г'},
+];
+
+// Form type configurations
+var FORM_HINTS = {
+  'tab_off':     '&#x1F4A1; <b>Офіцинальна таблетка (скорочений пропис):</b> Tab. Назва N. кількість → D.S. Допоміжні речовини НЕ вказуються.',
+  'tab_mag':     '&#x1F4A1; <b>Магістральна таблетка:</b> Склад → M.f. tabuletta → D.t.d. N. → D.S.',
+  'pulv_doz':    '&#x1F4A1; <b>Дозований порошок:</b> Склад на 1 дозу → M.f. pulvis → D.t.d. N. → D.S.',
+  'pulv_ndoz':   '&#x1F4A1; <b>Недозований порошок:</b> Загальна маса суміші → M.f. pulvis → D.S. (без D.t.d.)',
+  'caps':        '&#x1F4A1; <b>Капсули:</b> Речовина → D.t.d. N. in capsulis gelatinosis → D.S.',
+  'drag':        '&#x1F4A1; <b>Драже:</b> Dragee Назва доза N. → D.S. Слово Dragee НЕ відмінюється!',
+  'sol':         '&#x1F4A1; <b>Розчин:</b> Sol. Назва % &#x2014; об’єм ml → D.S.',
+  'inf':         '&#x1F4A1; <b>Настій:</b> Inf. herbae/radicis Назва (Gen.) маса – об’єм ml → D.S. Якщо співвідношення не вказане — 1:10. Винятки: корінь алтеї (холодний мацерат) — 1:20; валеріана, горицвіт (адоніс) — 1:30; термопсис — 1:400.',
+  'dec':         '&#x1F4A1; <b>Відвар:</b> Dec. corticis/radicis Назва (Gen.) маса – об’єм ml → D.S. Якщо співвідношення не вказане — 1:10 (тоді масу можна не писати: Dec. corticis Quercus 200 ml).',
+  'tinc':        '&#x1F4A1; <b>Настоянка:</b> T-rae Назви об’єм ml → D.S. Концентрацію не вказують.',
+  'mixt':        '&#x1F4A1; <b>Мікстура:</b> Всі компоненти → M.D.S. (замість D.S.)',
+  'ung_off':     '&#x1F4A1; <b>Офіцинальна мазь:</b> Ung. Назва % &#x2014; маса,0 → D.S.',
+  'ung_mag':     '&#x1F4A1; <b>Магістральна мазь:</b> Речовина → Vaselini ad маса → M.f. unguentum → D.S.',
+  'pasta':       '&#x1F4A1; <b>Паста:</b> Речовина(и) → Vaselini маса → M.f. pasta → D.S. Вміст порошку >25%.',
+  'supp_rect':   '&#x1F4A1; <b>Суппозиторій ректальний:</b> Речовина → Ol. Cacao q.s. ut f. supp. rect. → D.t.d. N. → D.S.',
+  'supp_vagin':  '&#x1F4A1; <b>Суппозиторій вагінальний:</b> Речовина → Ol. Cacao q.s. ut f. supp. vagin. → D.t.d. N. → D.S.',
+  'amp':         '&#x1F4A1; <b>Розчин в ампулах:</b> Sol. Назва % &#x2014; об’єм ml → D.t.d. N. in ampullis → D.S.',
+  'vial':        '&#x1F4A1; <b>Флакон:</b> Назва доза(ОД або г) → D.t.d. N. → D.S. Слово "флакон" НЕ пишуть!',
+  'extemp':      '&#x1F4A1; <b>Екстемпоральний ін’єкційний:</b> Речовина → Aquae pro inject. ad об’єм → Sterilisetur! → D.S.',
+};
+
+var componentCount = 0;
+
+function onFormChange(){
+  var v = document.getElementById('form-type').value;
+  var hint = document.getElementById('form-hint');
+  if(v && FORM_HINTS[v]){
+    hint.innerHTML = FORM_HINTS[v];
+    hint.style.display = '';
+  } else {
+    hint.style.display = 'none';
+  }
+  updateParamsArea();
+  buildRecipe();
+}
+
+function addComponent(){
+  componentCount++;
+  var idx = componentCount;
+  var list = document.getElementById('components-list');
+  var div = document.createElement('div');
+  div.className = 'component-row';
+  div.id = 'comp-'+idx;
+  div.innerHTML =
+    '<div class="comp-num">'+idx+'</div>'+
+    '<div style="flex:1">'+
+      '<div class="form-row">'+
+        '<div class="field-group search-dropdown">'+
+          '<label>Назва речовини (UA / лат.)</label>'+
+          '<input type="text" id="name-'+idx+'" placeholder="Введіть назву..." autocomplete="off" oninput="searchDrug('+idx+')" onblur="hideSugg('+idx+')">'+
+          '<div class="suggestions" id="sugg-'+idx+'" style="display:none"></div>'+
+        '</div>'+
+        '<div class="field-group" style="flex:0 0 110px">'+
+          '<label>Gen. (для рецепту)</label>'+
+          '<input type="text" id="lat-'+idx+'" placeholder="Papaverini..." oninput="buildRecipe()">'+
+        '</div>'+
+      '</div>'+
+      '<div class="form-row">'+
+        '<div class="field-group" style="flex:0 0 110px">'+
+          '<label>Кількість</label>'+
+          '<input type="text" id="qty-'+idx+'" placeholder="0,05" oninput="buildRecipe()">'+
+        '</div>'+
+        '<div class="field-group" style="flex:0 0 90px">'+
+          '<label>Одиниця</label>'+
+          '<select id="unit-'+idx+'" onchange="buildRecipe()">'+
+            '<option value="г">г</option>'+
+            '<option value="мл">мл</option>'+
+            '<option value="ОД">ОД</option>'+
+            '<option value="%">%</option>'+
+            '<option value="q.s.">q.s.</option>'+
+            '<option value="aa">aa</option>'+
+          '</select>'+
+        '</div>'+
+        '<div class="field-group">'+
+          '<label>Роль (необов’язково)</label>'+
+          '<select id="role-'+idx+'" onchange="buildRecipe()">'+
+            '<option value="">&#x2014;</option>'+
+            '<option value="basis">Basis (основна)</option>'+
+            '<option value="adj">Adjuvans (підсилює)</option>'+
+            '<option value="corr">Corrigens (смак/запах)</option>'+
+            '<option value="const">Constituens (основа)</option>'+
+          '</select>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<button class="del-btn" onclick="removeComp('+idx+')">&#x2715;</button>';
+  list.appendChild(div);
+}
+
+function removeComp(idx){
+  var el = document.getElementById('comp-'+idx);
+  if(el){ el.remove(); buildRecipe(); }
+}
+
+function searchDrug(idx){
+  var val = document.getElementById('name-'+idx).value.toLowerCase().trim();
+  var sugg = document.getElementById('sugg-'+idx);
+  if(val.length < 2){ sugg.style.display='none'; return; }
+  var matches = DRUGS.filter(function(d){
+    return d.ua.toLowerCase().indexOf(val)>=0 || d.lat.toLowerCase().indexOf(val)>=0;
+  }).slice(0,8);
+  if(!matches.length){ sugg.style.display='none'; return; }
+  sugg.innerHTML = matches.map(function(d){
+    return '<div class="suggestion-item" data-d="'+encodeURIComponent(JSON.stringify(d))+'" onmousedown="selectDrug('+idx+',this.getAttribute(\'data-d\'))">'+
+           '<div class="suggestion-name">'+d.ua+'</div>'+
+           '<div class="suggestion-lat">'+d.lat+'</div></div>';
+  }).join('');
+  sugg.style.display = '';
+}
+
+function selectDrug(idx, encoded){
+  var d = JSON.parse(decodeURIComponent(encoded));
+  document.getElementById('name-'+idx).value = d.ua;
+  document.getElementById('lat-'+idx).value  = d.lat;
+  var unit = document.getElementById('unit-'+idx);
+  if(d.unit==='мл') unit.value='мл';
+  else if(d.unit==='ОД') unit.value='ОД';
+  else unit.value='г';
+  document.getElementById('sugg-'+idx).style.display='none';
+  buildRecipe();
+}
+
+function hideSugg(idx){
+  setTimeout(function(){ document.getElementById('sugg-'+idx).style.display='none'; }, 200);
+}
+
+function updateParamsArea(){
+  var v = document.getElementById('form-type').value;
+  var area = document.getElementById('params-area');
+  var html = '';
+  if(v==='tab_off'||v==='tab_mag'||v==='caps'||v==='drag'||
+     v==='pulv_doz'||v==='supp_rect'||v==='supp_vagin'||v==='amp'||v==='vial'){
+    html += '<div class="form-row"><div class="field-group"><label>Кількість (N. / флаконів / ампул)</label>'+
+            '<input type="number" id="p-count" value="10" min="1" oninput="buildRecipe()"></div></div>';
+  }
+  if(v==='sol'||v==='amp'||v==='extemp'){
+    html += '<div class="form-row">'+
+            '<div class="field-group"><label>Концентрація (%)</label>'+
+            '<input type="text" id="p-conc" placeholder="0,9" oninput="buildRecipe()"></div>'+
+            '<div class="field-group"><label>Об’єм (мл)</label>'+
+            '<input type="text" id="p-vol" placeholder="200" oninput="buildRecipe()"></div></div>';
+  }
+  if(v==='inf'||v==='dec'){
+    html += '<div class="form-row">'+
+            '<div class="field-group"><label>Маса сировини (г)</label>'+
+            '<input type="text" id="p-raw" placeholder="15,0" oninput="buildRecipe()"></div>'+
+            '<div class="field-group"><label>Об’єм (мл)</label>'+
+            '<input type="text" id="p-vol" placeholder="200" oninput="buildRecipe()"></div></div>';
+    if(v==='inf'){
+      html += '<div class="form-row"><div class="field-group"><label>Частина рослини</label>'+
+              '<select id="p-plant-part" onchange="buildRecipe()">'+
+              '<option value="herbae">herbae (трава)</option>'+
+              '<option value="foliorum">foliorum (листя)</option>'+
+              '<option value="florum">florum (квіти)</option>'+
+              '<option value="radicis">radicis (корені)</option>'+
+              '<option value="rhizomatis">rhizomatis (кореневища)</option>'+
+              '</select></div></div>';
+    } else {
+      html += '<div class="form-row"><div class="field-group"><label>Частина рослини</label>'+
+              '<select id="p-plant-part" onchange="buildRecipe()">'+
+              '<option value="corticis">corticis (кора)</option>'+
+              '<option value="radicis">radicis (корені)</option>'+
+              '<option value="rhizomatis">rhizomatis (кореневища)</option>'+
+              '<option value="seminum">seminum (насіння)</option>'+
+              '</select></div></div>';
+    }
+  }
+  if(v==='tinc'){
+    html += '<div class="form-row"><div class="field-group"><label>Об’єм (мл)</label>'+
+            '<input type="text" id="p-vol" placeholder="25" oninput="buildRecipe()"></div></div>';
+  }
+  if(v==='ung_off'){
+    html += '<div class="form-row">'+
+            '<div class="field-group"><label>Концентрація (%)</label>'+
+            '<input type="text" id="p-conc" placeholder="10" oninput="buildRecipe()"></div>'+
+            '<div class="field-group"><label>Маса (г)</label>'+
+            '<input type="text" id="p-mass" placeholder="25,0" oninput="buildRecipe()"></div></div>';
+  }
+  if(v==='ung_mag'||v==='pasta'){
+    html += '<div class="form-row"><div class="field-group"><label>Загальна маса (г)</label>'+
+            '<input type="text" id="p-mass" placeholder="30,0" oninput="buildRecipe()"></div>'+
+            '<div class="field-group"><label>Основа</label>'+
+            '<select id="p-base" onchange="buildRecipe()">'+
+            '<option value="Vaselini">Vaselinum (вазелін)</option>'+
+            '<option value="Lanolini">Lanolinum (ланолін)</option>'+
+            '<option value="Lanolini:Vaselini">Lanolinum + Vaselinum (1:5)</option>'+
+            '</select></div></div>';
+  }
+  if(v==='caps'){
+    html += '<div class="form-row"><div class="field-group"><label>Тип капсул</label>'+
+            '<select id="p-caps-type" onchange="buildRecipe()">'+
+            '<option value="gelatinosis">gelatinosis (желатинові)</option>'+
+            '<option value="amylaceis">amylaceis (крохмальні)</option>'+
+            '</select></div></div>';
+  }
+  area.innerHTML = html || '<p style="color:var(--ink-s);font-size:13px">&#x2014; Оберіть лікарську форму</p>';
+}
+
+function getVal(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+function getComp(idx){
+  return {
+    lat:  getVal('lat-'+idx),
+    qty:  getVal('qty-'+idx),
+    unit: getVal('unit-'+idx),
+  };
+}
+
+function buildRecipe(){
+  var ft = getVal('form-type');
+  if(!ft){ return; }
+
+  // Collect components
+  var comps = [];
+  var rows = document.querySelectorAll('.component-row');
+  rows.forEach(function(row){
+    var id = row.id.replace('comp-','');
+    var c = getComp(id);
+    if(c.lat) comps.push(c);
+  });
+
+  var lines = [];
+  var warnings = [];
+
+  // Build recipe body
+  var rp = 'Rp.:';
+
+  if(ft==='tab_off'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var dose = comps.length?comps[0].qty:'[доза]';
+    var unit = comps.length&&comps[0].unit!=='г'?' '+comps[0].unit:'';
+    var cnt  = getVal('p-count')||'N.';
+    lines = [
+      rp+' Tab. '+name+' '+dose+unit+' N. '+cnt,
+      'D.S. '+buildSig()
+    ];
+  } else if(ft==='tab_mag'){
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('M.f. tabuletta');
+    lines.push('D.t.d. N. '+(getVal('p-count')||'N.'));
+    lines.push('D.S. '+buildSig());
+  } else if(ft==='pulv_doz'){
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('M.f. pulvis');
+    lines.push('D.t.d. N. '+(getVal('p-count')||'N.'));
+    lines.push('D.S. '+buildSig());
+  } else if(ft==='pulv_ndoz'){
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('M.f. pulvis');
+    lines.push('D.S. '+buildSig());
+  } else if(ft==='caps'){
+    var capsType = getVal('p-caps-type')||'gelatinosis';
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var dose = comps.length?comps[0].qty:'[доза]';
+    var cnt  = getVal('p-count')||'N.';
+    lines = [
+      rp+' '+name+' '+dose,
+      'D.t.d. N. '+cnt+' in capsulis '+capsType,
+      'D.S. '+buildSig()
+    ];
+  } else if(ft==='drag'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    // Dragee: need nominativus of drug name — simplify
+    var drugName = comps.length?(document.getElementById('name-'+document.querySelectorAll('.component-row')[0].id.replace('comp-',''))?.value||name):name;
+    var dose = comps.length?comps[0].qty:'[доза]';
+    var cnt  = getVal('p-count')||'N.';
+    lines = [
+      rp+' Dragee '+name+' '+dose+' N. '+cnt,
+      'D.S. '+buildSig()
+    ];
+    warnings.push({type:'warn', text:'Dragee — французьке слово, не відмінюється!'});
+  } else if(ft==='sol'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var conc = getVal('p-conc')||'[%]';
+    var vol  = getVal('p-vol')||'[об’єм]';
+    lines = [
+      rp+' Sol. '+name+' '+conc+'% — '+vol+' ml',
+      'D.S. '+buildSig()
+    ];
+  } else if(ft==='inf'){
+    var name = comps.length?comps[0].lat:'[Назва рослини в Gen.]';
+    var part = getVal('p-plant-part')||'herbae';
+    var raw  = getVal('p-raw')||'[маса]';
+    var vol  = getVal('p-vol')||'[об’єм]';
+    lines = [
+      rp+' Inf. '+part+' '+name+' '+raw+' – '+vol+' ml',
+      'D.S. '+buildSig()
+    ];
+    var RAT={Althaeae:20,Valerianae:30,Adonidis:30,Thermopsidis:400};
+    var need=10; for(var k in RAT){ if(name.indexOf(k)>=0) need=RAT[k]; }
+    var rN=parseFloat(String(raw).replace(',','.')), vN=parseFloat(String(vol).replace(',','.'));
+    if(rN>0&&vN>0){
+      var fact=vN/rN;
+      if(Math.abs(fact-need)/need>0.05) warnings.push({type:'warn',text:'Співвідношення сировина : вода = 1:'+(Math.round(fact*10)/10)+'. Для цієї сировини зазвичай 1:'+need+' (на '+vN+' мл — '+(function(g){g=Math.round(g*100)/100;var t=String(g).replace('.',',');return t.indexOf(',')<0?t+',0':t;})(vN/need)+' г).'});
+      else warnings.push({type:'ok',text:'Співвідношення 1:'+need+' дотримано.'});
+    }
+  } else if(ft==='dec'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var part = getVal('p-plant-part')||'corticis';
+    var raw  = getVal('p-raw')||'[маса]';
+    var vol  = getVal('p-vol')||'[об’єм]';
+    lines = [
+      rp+' Dec. '+part+' '+name+' '+raw+' – '+vol+' ml',
+      'D.S. '+buildSig()
+    ];
+  } else if(ft==='tinc'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var vol  = getVal('p-vol')||'[об’єм]';
+    lines = [
+      rp+' T-rae '+name+' '+vol+' ml',
+      'D.S. '+buildSig()
+    ];
+    warnings.push({type:'ok', text:'Концентрацію настоянки у рецепті не вказують — вона стандартна.'});
+  } else if(ft==='mixt'){
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('M.D.S. '+buildSig());
+    warnings.push({type:'ok', text:'M.D.S. = Misce, Da, Signa — для мікстур замість D.S.'});
+  } else if(ft==='ung_off'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var conc = getVal('p-conc')||'[%]';
+    var mass = getVal('p-mass')||'[маса]';
+    lines = [
+      rp+' Ung. '+name+' '+conc+'% — '+(mass.indexOf(',')>=0||mass.indexOf('[')>=0?mass:mass+',0'),
+      'D.S. '+buildSig()
+    ];
+  } else if(ft==='ung_mag'||ft==='pasta'){
+    var fForm = ft==='pasta'?'pasta':'unguentum';
+    var mass = getVal('p-mass')||'[маса]';
+    var base = getVal('p-base')||'Vaselini';
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('      '+base+' ad '+mass);
+    lines.push('M.f. '+fForm);
+    lines.push('D.S. '+buildSig());
+    if(ft==='pasta') warnings.push({type:'ok', text:'Паста містить >25% порошкоподібних речовин.'});
+  } else if(ft==='supp_rect'||ft==='supp_vagin'){
+    var suppType = ft==='supp_rect'?'rect.':'vagin.';
+    var cnt = getVal('p-count')||'N.';
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('      Ol. Cacao q.s. ut f. supp. '+suppType);
+    lines.push('D.t.d. N. '+cnt);
+    lines.push('D.S. '+buildSig());
+    var mass = ft==='supp_rect'?'3,0 г':'4,0 г (кульки) або 6,0 г (песарії)';
+    warnings.push({type:'ok', text:'Стандартна маса суп. '+suppType+' — '+mass});
+  } else if(ft==='amp'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var conc = getVal('p-conc')||'[%]';
+    var vol  = getVal('p-vol')||'[об’єм]';
+    var cnt  = getVal('p-count')||'N.';
+    lines = [
+      rp+' Sol. '+name+' '+conc+'% — '+vol+' ml',
+      'D.t.d. N. '+cnt+' in ampullis',
+      'D.S. '+buildSig()
+    ];
+  } else if(ft==='vial'){
+    var name = comps.length?comps[0].lat:'[Назва в Gen.]';
+    var dose = comps.length?comps[0].qty:'[доза]';
+    var unit = comps.length?comps[0].unit:'г';
+    var cnt  = getVal('p-count')||'N.';
+    lines = [
+      rp+' '+name+' '+dose+(unit==='г'?'':' '+(unit==='ОД'?'ED':unit)),
+      'D.t.d. N. '+cnt,
+      'D.S. '+buildSig()
+    ];
+    warnings.push({type:'ok', text:'Слово "флакон" у рецепті НЕ пишеться — це правило рецептури.'});
+  } else if(ft==='extemp'){
+    var conc = getVal('p-conc')||'[%]';
+    var vol  = getVal('p-vol')||'[об’єм]';
+    lines = [rp];
+    comps.forEach(function(c){ lines.push('      '+c.lat+' '+c.qty+(c.unit!=='г'?' '+c.unit:'')); });
+    lines.push('      Aquae pro injectionibus ad '+vol+' ml');
+    lines.push('Sterilisetur!');
+    lines.push('D.S. '+buildSig());
+    warnings.push({type:'warn', text:'Sterilisetur! — тільки для екстемпоральних ін’єкційних розчинів!'});
+  }
+
+  // Validate
+  if(!comps.length) warnings.push({type:'err', text:'Додайте хоча б один компонент.'});
+  comps.forEach(function(c){
+    if(c.qty && c.qty.indexOf('.')>=0) warnings.push({type:'err', text:'Помилка дози "'+c.qty+'": використовуйте кому, не крапку.'});
+    if(c.qty && c.qty.startsWith(',')) warnings.push({type:'err', text:'Помилка дози "'+c.qty+'": потрібен нуль перед комою (0,...).'});
+  });
+
+  // Render recipe
+  var box = document.getElementById('recipe-box');
+  if(lines.length){
+    var colored = lines.map(function(l,i){
+      if(l.startsWith('Rp.:')) return '<span class="recipe-rp">'+l+'</span>';
+      if(l.startsWith('D.S.')||l.startsWith('M.D.S.')) return '<span class="recipe-sig">'+l+'</span>';
+      if(l.startsWith('D.t.d.')||l.startsWith('M.f.')||l.startsWith('Sterilisetur')) return '<span class="recipe-cmd">'+l+'</span>';
+      return '<span class="recipe-dose">'+l+'</span>';
+    });
+    box.innerHTML = colored.join('\n');
+  }
+
+  // Render validation
+  var valDiv = document.getElementById('validation');
+  valDiv.innerHTML = warnings.map(function(w){
+    var icon = w.type==='ok'?'&#x2705;':w.type==='warn'?'&#x26A0;&#xFE0F;':'&#x274C;';
+    return '<div class="val-item val-'+w.type+'"><span class="val-icon">'+icon+'</span><span>'+w.text+'</span></div>';
+  }).join('');
+}
+
+function buildSig(){
+  var route = getVal('sig-route');
+  var dose  = getVal('sig-dose');
+  var freq  = getVal('sig-freq');
+  var food  = getVal('sig-food');
+  var custom = getVal('sig-custom');
+
+  if(route==='custom' && custom) return custom;
+
+  var routeMap = {
+    oral:'Приймати внутрішньо', ext:'Застосовувати зовнішньо', im:'Вводити внутрішньом’язово',
+    iv:'Вводити внутрішньовенно', sub:'Вводити підшкірно',
+    rect:'Вводити в пряму кишку', vagin:'Вводити у піхву',
+    eye:'Закапувати в очі', ear:'Закапувати у вухо', nose:'Закапувати в ніс',
+  };
+  var action = routeMap[route]||route;
+  var parts = [action];
+  if(dose) parts.push(dose);
+  parts.push(freq);
+  if(food) parts.push(food);
+  return parts.join(' ')+'.';
+}
+
+document.getElementById('sig-route').addEventListener('change',function(){
+  var c = document.getElementById('sig-custom-wrap');
+  c.style.display = this.value==='custom'?'':'none';
+  buildRecipe();
+});
+document.getElementById('sig-dose').addEventListener('input',buildRecipe);
+document.getElementById('sig-freq').addEventListener('change',buildRecipe);
+document.getElementById('sig-food').addEventListener('change',buildRecipe);
+document.getElementById('sig-custom').addEventListener('input',buildRecipe);
+
+function copyRecipe(){
+  var box = document.getElementById('recipe-box');
+  var text = box.innerText||box.textContent;
+  navigator.clipboard.writeText(text).then(function(){
+    var btn = document.querySelector('.copy-btn');
+    var orig = btn.innerHTML;
+    btn.innerHTML = '&#x2705; Скопійовано!';
+    setTimeout(function(){btn.innerHTML=orig;},2000);
+  }).catch(function(){
+    var ta=document.createElement('textarea');
+    ta.value=text;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);
+  });
+}
+
+function clearAll(){
+  document.getElementById('form-type').value='';
+  document.getElementById('components-list').innerHTML='';
+  document.getElementById('params-area').innerHTML='<p style="color:var(--ink-s);font-size:13px">— Оберіть лікарську форму</p>';
+  document.getElementById('recipe-box').innerHTML='<span class="recipe-placeholder">Заповніть поля зліва та натисніть «Сформувати рецепт» →</span>';
+  document.getElementById('validation').innerHTML='';
+  document.getElementById('form-hint').style.display='none';
+  componentCount=0;
+  document.getElementById('sig-dose').value='';
+  document.getElementById('sig-route').value='oral';
+  document.getElementById('sig-freq').value='2 рази на день';
+  document.getElementById('sig-food').value='';
+  document.getElementById('sig-custom').value='';
+  document.getElementById('sig-custom-wrap').style.display='none';
+}
+
+// EXAMPLES
+var EXAMPLES = {
+  aspirin: function(){
+    document.getElementById('form-type').value='tab_off';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Аспірин (Кислота ацетилсаліцилова)';
+    document.getElementById('lat-1').value='Acidi acetylsalicylici';
+    document.getElementById('qty-1').value='0,5';
+    document.getElementById('p-count').value='10';
+    document.getElementById('sig-dose').value='1 таблетку';
+    document.getElementById('sig-freq').value='3 рази на день';
+    document.getElementById('sig-food').value='після їди';
+    buildRecipe();
+  },
+  papaverin: function(){
+    document.getElementById('form-type').value='pulv_doz';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Папаверину гідрохлорид';
+    document.getElementById('lat-1').value='Papaverini hydrochloridi';
+    document.getElementById('qty-1').value='0,04';
+    addComponent();
+    document.getElementById('name-2').value='Цукор';
+    document.getElementById('lat-2').value='Sacchari';
+    document.getElementById('qty-2').value='0,3';
+    document.getElementById('p-count').value='10';
+    document.getElementById('sig-dose').value='1 порошок';
+    document.getElementById('sig-freq').value='3 рази на день';
+    buildRecipe();
+  },
+  furacilini: function(){
+    document.getElementById('form-type').value='sol';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Фурацилін';
+    document.getElementById('lat-1').value='Furacilini';
+    document.getElementById('qty-1').value='0,02';
+    document.getElementById('p-conc').value='0,02';
+    document.getElementById('p-vol').value='500';
+    document.getElementById('sig-route').value='custom';
+    document.getElementById('sig-custom-wrap').style.display='';
+    document.getElementById('sig-custom').value='Для промивання ран.';
+    buildRecipe();
+  },
+  valeriana: function(){
+    document.getElementById('form-type').value='tinc';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Валеріани корінь (настоянка)';
+    document.getElementById('lat-1').value='Valerianae';
+    document.getElementById('qty-1').value='';
+    document.getElementById('p-vol').value='25';
+    document.getElementById('sig-dose').value='25 крапель';
+    document.getElementById('sig-freq').value='3 рази на день';
+    buildRecipe();
+  },
+  streptocid_ung: function(){
+    document.getElementById('form-type').value='ung_off';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Стрептоцид';
+    document.getElementById('lat-1').value='Streptocidi';
+    document.getElementById('qty-1').value='10';
+    document.getElementById('p-conc').value='10';
+    document.getElementById('p-mass').value='25,0';
+    document.getElementById('sig-route').value='ext';
+    document.getElementById('sig-dose').value='тонким шаром';
+    document.getElementById('sig-freq').value='2 рази на день';
+    buildRecipe();
+  },
+  anaestezin_supp: function(){
+    document.getElementById('form-type').value='supp_rect';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Анестезин';
+    document.getElementById('lat-1').value='Anaesthesini';
+    document.getElementById('qty-1').value='0,2';
+    document.getElementById('p-count').value='10';
+    document.getElementById('sig-route').value='rect';
+    document.getElementById('sig-dose').value='1 свічку';
+    document.getElementById('sig-freq').value='на ніч';
+    buildRecipe();
+  },
+  penicillin: function(){
+    document.getElementById('form-type').value='vial';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Бензилпеніцилін натрієва сіль';
+    document.getElementById('lat-1').value='Benzylpenicillini-natrii';
+    document.getElementById('qty-1').value='500 000';
+    document.getElementById('unit-1').value='ОД';
+    document.getElementById('p-count').value='10';
+    document.getElementById('sig-route').value='im';
+    document.getElementById('sig-dose').value='вміст 1 флакона (розчинити в 2 мл води для ін’єкцій)';
+    document.getElementById('sig-freq').value='4 рази на день';
+    buildRecipe();
+  },
+  novocain_ext: function(){
+    document.getElementById('form-type').value='extemp';
+    onFormChange();
+    addComponent();
+    document.getElementById('name-1').value='Новокаїн';
+    document.getElementById('lat-1').value='Novocaini';
+    document.getElementById('qty-1').value='0,4';
+    document.getElementById('p-conc').value='2';
+    document.getElementById('p-vol').value='20';
+    document.getElementById('sig-route').value='sub';
+    document.getElementById('sig-dose').value='по 2 мл';
+    document.getElementById('sig-freq').value='за потребою';
+    buildRecipe();
+  },
+};
+
+function loadExample(name){
+  clearAll();
+  if(EXAMPLES[name]) EXAMPLES[name]();
+}
+
+// init
+updateParamsArea();
+</script>
+</body>
+</html>
