@@ -119,7 +119,7 @@ textarea{resize:vertical;min-height:56px;}
   .layout{grid-template-columns:1fr;}
   .form-panel{border-right:none;border-bottom:1px solid var(--line);}
 }
-</style>
+.rxg{display:grid;grid-template-columns:auto 1fr;column-gap:.6em;white-space:normal}.rxg .rl{display:block}</style>
 </head>
 <body>
 
@@ -314,7 +314,7 @@ textarea{resize:vertical;min-height:56px;}
 // ── DRUG DATABASE ─────────────────────────────────────────────────────
 var DRUGS = [
   {ua:'Папаверину гідрохлорид',lat:'Papaverini hydrochloridi',nom:'Papaverinum hydrochloridium',unit:'г'},
-  {ua:'Дибазол',lat:'Dibazoli',nom:'Dibazolum',unit:'г'},
+  {ua:'Бендазол',lat:'Bendazoli',nom:'Bendazolum',unit:'г'},
   {ua:'Фенобарбітал',lat:'Phenobarbitali',nom:'Phenobarbitalum',unit:'г'},
   {ua:'Аспірин (Кислота ацетилсаліцилова)',lat:'Acidi acetylsalicylici',nom:'Acidum acetylsalicylicum',unit:'г'},
   {ua:'Парацетамол',lat:'Paracetamoli',nom:'Paracetamolum',unit:'г'},
@@ -761,13 +761,15 @@ function buildRecipe(){
   // Render recipe
   var box = document.getElementById('recipe-box');
   if(lines.length){
-    var colored = lines.map(function(l,i){
-      if(l.startsWith('Rp.:')) return '<span class="recipe-rp">'+l+'</span>';
-      if(l.startsWith('D.S.')||l.startsWith('M.D.S.')) return '<span class="recipe-sig">'+l+'</span>';
-      if(l.startsWith('D.t.d.')||l.startsWith('M.f.')||l.startsWith('Sterilisetur')) return '<span class="recipe-cmd">'+l+'</span>';
-      return '<span class="recipe-dose">'+l+'</span>';
+    var L = lines.map(function(l){return String(l).trim();}).filter(function(l){return l.length;});
+    if(L[0]==='Rp.:' && L.length>1){ L[1]='Rp.: '+L[1]; L.shift(); }
+    L[0] = L[0].replace(/^Rp\.:\s*/,'');
+    var colored = L.map(function(l){
+      if(l.startsWith('D.S.')||l.startsWith('M.D.S.')) return '<span class="rl recipe-sig">'+l+'</span>';
+      if(l.startsWith('D.t.d.')||l.startsWith('M.f.')||l.startsWith('Sterilisetur')) return '<span class="rl recipe-cmd">'+l+'</span>';
+      return '<span class="rl recipe-dose">'+l+'</span>';
     });
-    box.innerHTML = colored.join('\n');
+    box.innerHTML = '<span class="rxg"><b class="recipe-rp">Rp.:</b><span>'+colored.join('')+'</span></span>';
   }
 
   // Render validation
@@ -813,7 +815,9 @@ document.getElementById('sig-custom').addEventListener('input',buildRecipe);
 
 function copyRecipe(){
   var box = document.getElementById('recipe-box');
-  var text = box.innerText||box.textContent;
+  var rows = box.querySelectorAll('.rl'); var text;
+  if(rows.length){ var pad='     '; text = Array.prototype.map.call(rows,function(r,i){return (i?pad:'Rp.: ')+r.textContent;}).join('\n'); }
+  else text = box.innerText||box.textContent;
   navigator.clipboard.writeText(text).then(function(){
     var btn = document.querySelector('.copy-btn');
     var orig = btn.innerHTML;
