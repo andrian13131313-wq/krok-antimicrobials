@@ -489,5 +489,75 @@ function doSearch(q){
 
 showSec(SECTION_IDS[0]);
 </script>
+
+<style id="mnav-v1-css">
+.mnav-bar{display:none}
+@media(max-width:840px){
+  .sidebar{max-height:calc(100vh - 8px)!important;height:auto!important;
+    position:sticky!important;top:0;z-index:60;overflow-y:auto!important;
+    box-shadow:0 2px 10px rgba(0,0,0,.28)}
+  .sidebar.mnav-closed{max-height:46px!important;overflow:hidden!important}
+  .mnav-bar{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;
+    cursor:pointer;user-select:none;font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.07);
+    border-bottom:1px solid rgba(255,255,255,.14);position:sticky;top:0;z-index:2}
+  .mnav-bar .mnav-ico{font-size:15px;line-height:1}
+  .mnav-bar .mnav-cur{flex:1;font-weight:500;color:#cddced;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .mnav-bar .mnav-chev{transition:transform .18s}
+  .sidebar:not(.mnav-closed) .mnav-bar .mnav-chev{transform:rotate(180deg)}
+}
+</style>
+
+<script id="mnav-v1-js">
+(function(){
+  var MQ='(max-width:840px)';
+  function run(){
+    var sb=document.querySelector('.sidebar');
+    if(!sb||sb.querySelector('.mnav-bar'))return;
+    var main=document.querySelector('main.main')||document.querySelector('.main')||sb.nextElementSibling;
+    var bar=document.createElement('div');
+    bar.className='mnav-bar';
+    bar.innerHTML='<span class="mnav-ico">\u2630</span><span class="mnav-cur">Зміст</span><span class="mnav-chev">\u25BE</span>';
+    sb.insertBefore(bar,sb.firstChild);
+    sb.classList.add('mnav-closed');
+    var cur=bar.querySelector('.mnav-cur');
+    function label(){
+      var c=document.getElementById('crumbSec')||document.getElementById('crumbSection');
+      var t=c&&c.textContent.trim();
+      if(!t){var a=sb.querySelector('.nav-item.active,.nav a.active,a.active,.active');t=a&&a.textContent.trim();}
+      cur.textContent=t?t.replace(/\s+/g,' ').slice(0,46):'Зміст';
+    }
+    function close(){sb.classList.add('mnav-closed')}
+    bar.addEventListener('click',function(){
+      sb.classList.toggle('mnav-closed');
+      if(!sb.classList.contains('mnav-closed'))sb.scrollTop=0;
+    });
+    sb.addEventListener('click',function(e){
+      if(e.target.closest('.mnav-bar'))return;
+      var el=e.target.closest('.nav-item,a,button');
+      if(!el||el.closest('.search-box'))return;
+      if(el.tagName==='A'&&el.getAttribute('href')&&!/^#/.test(el.getAttribute('href')))return;
+      setTimeout(function(){
+        label(); close();
+        if(main){
+          var y=main.getBoundingClientRect().top+window.pageYOffset-46;
+          window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+        }
+      },40);
+    },true);
+    label();
+  }
+  function off(){
+    var sb=document.querySelector('.sidebar');if(!sb)return;
+    sb.classList.remove('mnav-closed');
+    var b=sb.querySelector('.mnav-bar'); if(b)b.remove();
+  }
+  function sync(){ if(window.matchMedia(MQ).matches) run(); else off(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);
+  else sync();
+  window.addEventListener('resize',function(){clearTimeout(window.__mnavT);window.__mnavT=setTimeout(sync,200)});
+})();
+</script>
 </body>
 </html>
