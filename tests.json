@@ -1,0 +1,249 @@
+{
+ "title": "Цифрова Фармакологія ВМІ. Марченко",
+ "updated": "23.12.2026",
+ "groups": [
+  {
+   "id": "farm",
+   "title": "Фармакологія",
+   "items": [
+    {
+     "title": "Екзаменаційне тестування з фармакології",
+     "desc": "Антисептичні та антигіпертензивні засоби · 56 завдань · 1 хв на завдання (56 хв)",
+     "test": "/krok-antimicrobials/ispyt.html",
+     "main": true
+    },
+    {
+     "title": "Загальне контрольне тестування з фармакології",
+     "desc": "3044 тести «Крок» · 57 підтем · до 5 підтем на вибір",
+     "test": "/krok-antimicrobials/farm.html",
+     "main": true
+    },
+    {
+     "title": "Засоби, що впливають на ЦНС (спільний тест)",
+     "desc": "Пригнічують ЦНС + психотропні ЛЗ · 1296 завдань",
+     "test": "/krok-antimicrobials/cnsall.html",
+     "trainer": "/krok-antimicrobials/Тренажер_ЦНС_підсумковий_2027.html",
+     "main": true
+    },
+    {
+     "title": "Підсумкове тренування, I семестр",
+     "desc": "Рецептура, загальна фармакологія, протимікробні, ПНС, ЦНС, психотропні",
+     "trainer": "/krok-antimicrobials/Тренажер_Фармакологія_I_семестр_2027.html",
+     "main": true
+    },
+    {
+     "title": "Підсумкове тренування, II семестр",
+     "desc": "Органи дихання, травлення, міометрій, ССС, гомеостаз",
+     "trainer": "/krok-antimicrobials/Тренажер_Фармакологія_II_семестр_2027.html",
+     "main": true
+    },
+    {
+     "title": "Фармакологія у схемах",
+     "desc": "Серія ілюстрованих електронних посібників «1 тема = 1 сторінка»: інтерактивні схеми, графіки з повзунками, словник термінів, вправи, самоконтроль і комікси. Фармакодинаміка — 50 сторінок і 10 випусків коміксів; фармакокінетика — 52 сторінки, 10 інтерактивних графіків і розгорнуті пояснення «Детальніше» на кожній сторінці; латина та рецептура — 84 сторінки, словник на 1192 статті та 4 випуски коміксів",
+     "extra": [
+      [
+       "📕 Фармакодинаміка",
+       "/krok-antimicrobials/Farmakodynamika_u_skhemakh_2027.html"
+      ],
+      [
+       "⬇ Фармакодинаміка · PDF",
+       "/krok-antimicrobials/Farmakodynamika_u_skhemakh_2027.pdf"
+      ],
+      [
+       "💬 Комікси: фармакодинаміка",
+       "/krok-antimicrobials/Farmakodynamika_komiksy_2027.html"
+      ],
+      [
+       "⬇ Комікси ФД · PDF",
+       "/krok-antimicrobials/Farmakodynamika_komiksy_2027.pdf"
+      ],
+      [
+       "📗 Фармакокінетика",
+       "/krok-antimicrobials/Farmakokinetyka_u_skhemakh_2027.html"
+      ],
+      [
+       "⬇ Фармакокінетика · PDF",
+       "/krok-antimicrobials/Farmakokinetyka_u_skhemakh_2027.pdf"
+      ],
+      [
+       "💬 Комікси: фармакокінетика",
+       "/krok-antimicrobials/Farmakokinetyka_komiksy_2027.html"
+      ],
+      [
+       "📙 Рецептура",
+       "/krok-antimicrobials/Rec_u_skhemakh_2027.html"
+      ],
+      [
+       "💬 Комікси: рецептура",
+       "/krok-antimicrobials/Rec_komiksy_2027.html"
+      ],
+      [
+       "📘 Медична термінологія",
+       "/krok-antimicrobials/Med_terminolohiia_u_skhemakh_2027.html"
+      ]
+     ],
+     "main": true
+    },
+    {
+     "title": "Медична рецептура",
+     "test": "/krok-antimicrobials/rec.html",
+     "book": "/krok-antimicrobials/Підручник_Рецептура_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_Рецептура_2027.html",
+     "extra": [
+      [
+       "Конструктор рецепта",
+       "/krok-antimicrobials/Конструктор_рецепта_2027.html"
+      ],
+      [
+       "Латина та рецептура у схемах",
+       "/krok-antimicrobials/Rec_u_skhemakh_2027.html"
+      ]
+     ]
+    },
+    {
+     "title": "Загальна фармакологія",
+     "test": "/krok-antimicrobials/zag.html",
+     "book": "/krok-antimicrobials/Підручник_Загальна_фармакологія_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_Загальна_фармакологія_2027.html",
+     "extra": [
+      [
+       "Фармакокінетика у схемах",
+       "/krok-antimicrobials/Farmakokinetyka_u_skhemakh_2027.html"
+      ],
+      [
+       "Фармакокінетика в коміксах",
+       "/krok-antimicrobials/Farmakokinetyka_komiksy_2027.html"
+      ]
+     ]
+    },
+    {
+     "title": "Протимікробні лікарські засоби",
+     "test": "/krok-antimicrobials/index.html",
+     "book": "/krok-antimicrobials/Підручник_Протимікробні_ЛЗ_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_Протимікробні_ЛЗ_2027.html",
+     "extra": []
+    },
+    {
+     "title": "ЛЗ, що впливають на периферичну нервову систему",
+     "test": "/krok-antimicrobials/pns.html",
+     "book": "/krok-antimicrobials/Підручник_ЛЗ_ПНС_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_ЛЗ_ПНС_2027.html",
+     "extra": []
+    },
+    {
+     "title": "Засоби, що пригнічують ЦНС",
+     "test": "/krok-antimicrobials/cns.html",
+     "book": "/krok-antimicrobials/Підручник_ЦНС_депресанти_2026.html",
+     "trainer": "/krok-antimicrobials/Тренажер_ЦНС_депресанти_2027.html",
+     "extra": []
+    },
+    {
+     "title": "Психотропні лікарські засоби",
+     "test": "/krok-antimicrobials/psy.html",
+     "book": "/krok-antimicrobials/Підручник_Психотропні_ЛЗ_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_Психотропні_ЛЗ_2027.html",
+     "extra": []
+    },
+    {
+     "title": "ЛЗ, що впливають на серцево-судинну систему та функцію нирок",
+     "test": "/krok-antimicrobials/sss.html",
+     "book": "/krok-antimicrobials/Підручник_ССС_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_ССС_2027.html",
+     "extra": []
+    },
+    {
+     "title": "ЛЗ, що впливають на органи дихання, травлення та міометрій",
+     "test": "/krok-antimicrobials/vo.html",
+     "book": "/krok-antimicrobials/Підручник_Виконавчі_органи_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_Виконавчі_органи_2027.html",
+     "extra": []
+    },
+    {
+     "title": "ЛЗ, що впливають на гомеостаз та обмінні процеси",
+     "test": "/krok-antimicrobials/gom.html",
+     "book": "/krok-antimicrobials/Підручник_Гомеостаз_2027.html",
+     "trainer": "/krok-antimicrobials/Тренажер_Гомеостаз_2027.html",
+     "extra": []
+    },
+    {
+     "title": "Взаємодія лікарських засобів",
+     "desc": "Індивідуальні особливості пацієнта й дія ліків · взаємодія ЛЗ · ліки та їжа · картки, практичні завдання й тести ЄДКІ",
+     "book": "/krok-antimicrobials/Vzaiemodiia_LZ.html",
+     "trainer": "/krok-antimicrobials/Vzaiemodiia_LZ_Trenazher.html",
+     "extra": [
+      [
+       "Покажчик термінів",
+       "/krok-antimicrobials/Vzaiemodiia_LZ_Terminy.html"
+      ]
+     ]
+    },
+    {
+     "title": "Побічні реакції лікарських засобів",
+     "desc": "Поліпрагмазія · класифікація побічних реакцій · токсична дія та отруєння · картки, тести й кейси",
+     "book": "/krok-antimicrobials/Pobichni_reaktsii_LZ.html",
+     "trainer": "/krok-antimicrobials/Pobichni_reaktsii_LZ_Trenazher.html",
+     "extra": []
+    }
+   ]
+  },
+  {
+   "id": "wb",
+   "title": "Робочі зошити",
+   "items": [
+    {
+     "title": "Фармакологія Медсестринство. Робочі зошити",
+     "desc": "Фармакологія та медична рецептура · I5 Медсестринство (М-12) · практичні заняття № 1–22 · відповіді можна надіслати викладачу, зберегти у файл або надрукувати",
+     "extra": [
+      [
+       "📓 Відкрити робочі зошити",
+       "/krok-antimicrobials/Robochi_zoshyty_Farmakolohiia_Medsestrynstvo.html"
+      ]
+     ],
+     "main": true
+    },
+    {
+     "title": "Фармакологія Лікувальна справа. Робочі зошити",
+     "desc": "Фармакологія та медична рецептура · «Лікувальна справа» (Ф-23) · практичні заняття № 1–22 · відповіді можна надіслати викладачу, зберегти у файл або надрукувати",
+     "extra": [
+      [
+       "📓 Відкрити робочі зошити",
+       "/krok-antimicrobials/Robochi_zoshyty_Farmakolohiia_Likuvalna_sprava.html"
+      ]
+     ],
+     "main": true
+    }
+   ]
+  },
+  {
+   "id": "ref",
+   "title": "Довідник ЛЗ",
+   "items": [
+    {
+     "title": "Електронний довідник лікарських засобів",
+     "desc": "Групи, порівняння препаратів, картки ЛЗ з дозами за Державним формуляром; довідники побічних ефектів, патологій і взаємодій. Усі 7 розділів курсу: протимікробні, ПНС, ЦНС, психотропні, ССС, гомеостаз, виконавчі органи",
+     "extra": [
+      [
+       "📘 Відкрити довідник",
+       "/krok-antimicrobials/Dovidnyk_LZ.html"
+      ]
+     ],
+     "main": true
+    }
+   ]
+  },
+  {
+   "id": "atl",
+   "title": "Аптечна технологія ліків",
+   "items": [
+    {
+     "title": "Контрольне тестування з АТЛ",
+     "desc": "1977 завдань формату «Крок»",
+     "test": "/edki-farmakognoziya/ATL_Test.html",
+     "book": "/edki-farmakognoziya/ATL_Pidruchnyk.html",
+     "trainer": "/edki-farmakognoziya/ATL_Trenazher.html",
+     "main": true
+    }
+   ]
+  }
+ ]
+}

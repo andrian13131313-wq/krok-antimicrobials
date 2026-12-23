@@ -1,0 +1,29 @@
+{
+ "id": "/krok-antimicrobials/",
+ "name": "Цифрова Фармакологія ВМІ. Марченко",
+ "short_name": "Фарма ВМІ",
+ "description": "Контрольні тести, підручники й тренажери з фармакології — Волинський медичний інститут",
+ "lang": "uk",
+ "dir": "ltr",
+ "start_url": "/krok-antimicrobials/app.html?source=app",
+ "scope": "/krok-antimicrobials/",
+ "display": "standalone",
+ "display_override": ["standalone", "minimal-ui"],
+ "orientation": "portrait",
+ "background_color": "#f5f7fa",
+ "theme_color": "#1F4E79",
+ "categories": ["education", "medical"],
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Екзаменаційне тестування", "short_name": "Екзамен",
+   "url": "/krok-antimicrobials/ispyt.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Загальне контрольне тестування", "short_name": "Контрольне",
+   "url": "/krok-antimicrobials/farm.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Довідник лікарських засобів", "short_name": "Довідник",
+   "url": "/krok-antimicrobials/Dovidnyk_LZ.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+ ]
+}
