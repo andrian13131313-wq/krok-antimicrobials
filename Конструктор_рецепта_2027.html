@@ -276,9 +276,9 @@ textarea{resize:vertical;min-height:56px;}
       <div class="examples-title">&#x26A1; Швидкі приклади</div>
       <span class="ex-btn" onclick="loadExample('aspirin')">Аспірин 0,5 №10</span>
       <span class="ex-btn" onclick="loadExample('papaverin')">Папаверин (порошки №10)</span>
-      <span class="ex-btn" onclick="loadExample('furacilini')">Фурацилін 0,02% розчин</span>
+      <span class="ex-btn" onclick="loadExample('furacilini')">Фурацилін 0,02 % розчин</span>
       <span class="ex-btn" onclick="loadExample('valeriana')">Настоянка валеріани</span>
-      <span class="ex-btn" onclick="loadExample('streptocid_ung')">Мазь стрептоцид 10%</span>
+      <span class="ex-btn" onclick="loadExample('streptocid_ung')">Мазь стрептоцид 10 %</span>
       <span class="ex-btn" onclick="loadExample('anaestezin_supp')">Суп. з анестезином</span>
       <span class="ex-btn" onclick="loadExample('penicillin')">Пеніцилін в ампулах</span>
       <span class="ex-btn" onclick="loadExample('novocain_ext')">Новокаїн (екстемп.)</span>
@@ -348,8 +348,8 @@ var DRUGS = [
   {ua:'Цукор',lat:'Sacchari',nom:'Saccharum',unit:'г'},
   {ua:'Вода очищена',lat:'Aquae purificatae',nom:'Aqua purificata',unit:'мл'},
   {ua:'Вода для ін’єкцій',lat:'Aquae pro injectionibus',nom:'Aqua pro injectionibus',unit:'мл'},
-  {ua:'Спирт етиловий 96%',lat:'Spiritus aethylici 96%',nom:'Spiritus aethylicus',unit:'мл'},
-  {ua:'Спирт етиловий 70%',lat:'Spiritus aethylici 70%',nom:'Spiritus aethylicus 70%',unit:'мл'},
+  {ua:'Спирт етиловий 96 %',lat:'Spiritus aethylici 96 %',nom:'Spiritus aethylicus',unit:'мл'},
+  {ua:'Спирт етиловий 70 %',lat:'Spiritus aethylici 70 %',nom:'Spiritus aethylicus 70 %',unit:'мл'},
   {ua:'Ефір',lat:'Aetheris',nom:'Aether',unit:'мл'},
   {ua:'Гліцерин',lat:'Glycerini',nom:'Glycerinum',unit:'мл'},
   {ua:'Натрію бромід',lat:'Natrii bromidi',nom:'Natrium bromatum',unit:'г'},
@@ -384,7 +384,7 @@ var FORM_HINTS = {
   'mixt':        '&#x1F4A1; <b>Мікстура:</b> Всі компоненти → M.D.S. (замість D.S.)',
   'ung_off':     '&#x1F4A1; <b>Офіцинальна мазь:</b> Ung. Назва % &#x2014; маса,0 → D.S.',
   'ung_mag':     '&#x1F4A1; <b>Магістральна мазь:</b> Речовина → Vaselini ad маса → M.f. unguentum → D.S.',
-  'pasta':       '&#x1F4A1; <b>Паста:</b> Речовина(и) → Vaselini маса → M.f. pasta → D.S. Вміст порошку >25%.',
+  'pasta':       '&#x1F4A1; <b>Паста:</b> Речовина(и) → Vaselini маса → M.f. pasta → D.S. Вміст порошку >25 %.',
   'supp_rect':   '&#x1F4A1; <b>Суппозиторій ректальний:</b> Речовина → Ol. Cacao q.s. ut f. supp. rect. → D.t.d. N. → D.S.',
   'supp_vagin':  '&#x1F4A1; <b>Суппозиторій вагінальний:</b> Речовина → Ol. Cacao q.s. ut f. supp. vagin. → D.t.d. N. → D.S.',
   'amp':         '&#x1F4A1; <b>Розчин в ампулах:</b> Sol. Назва % &#x2014; об’єм ml → D.t.d. N. in ampullis → D.S.',
@@ -708,7 +708,7 @@ function buildRecipe(){
     lines.push('      '+base+' ad '+mass);
     lines.push('M.f. '+fForm);
     lines.push('D.S. '+buildSig());
-    if(ft==='pasta') warnings.push({type:'ok', text:'Паста містить >25% порошкоподібних речовин.'});
+    if(ft==='pasta') warnings.push({type:'ok', text:'Паста містить >25 % порошкоподібних речовин.'});
   } else if(ft==='supp_rect'||ft==='supp_vagin'){
     var suppType = ft==='supp_rect'?'rect.':'vagin.';
     var cnt = getVal('p-count')||'N.';
